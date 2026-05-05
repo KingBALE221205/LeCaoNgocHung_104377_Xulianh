@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Xóa nền ảnh</title>
+
+    <!-- FONT ĐẸP -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+
+            /* GIỐNG CUTGROUND */
+            background: linear-gradient(120deg, #74ebd5, #ACB6E5);
+        }
+
+        h2 {
+            text-align: center;
+            color: rgb(21, 1, 1);
+            padding: 20px;
+            font-weight: 600;
+            animation: fadeDown 1s ease;
+        }
+
+        .main {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 20px;
+        }
+
+        .box {
+            background: white;
+            width: 380px;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+
+            animation: fadeUp 1s ease;
+        }
+
+        img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        input[type="file"] {
+            margin: 10px 0;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 600;
+
+            border: none;
+            border-radius: 10px;
+
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+
+            cursor: pointer;
+            transition: 0.3s;
+
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .download {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 20px;
+
+            background: linear-gradient(135deg, #007bff, #00c6ff);
+            color: white;
+
+            border-radius: 8px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .download:hover {
+            transform: scale(1.05);
+        }
+
+        .loading {
+            color: red;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* ANIMATION */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+
+    <script>
+        function previewImage(event) {
+            const image = document.getElementById("preview");
+            image.src = URL.createObjectURL(event.target.files[0]);
+            image.style.display = "block";
+
+            document.getElementById("removeBtn").style.display = "inline-block";
+        }
+
+        function showLoading() {
+            document.getElementById("loading").style.display = "block";
+        }
+    </script>
+</head>
+
+<body>
+
+<h2>🖼️ Phân đoạn ảnh và Xóa nền tự động</h2>
+
+<div class="main">
+
+    <!-- KHUNG TRÁI -->
+    <div class="box">
+        <h3>Ảnh gốc</h3>
+
+        {% if input_image %}
+            <img id="preview" src="{{ input_image }}">
+        {% else %}
+            <img id="preview" style="display:none;">
+        {% endif %}
+
+        <form action="/remove" method="post" enctype="multipart/form-data" onsubmit="showLoading()">
+            <input type="file" name="image" accept="image/*" onchange="previewImage(event)" required>
+            <br>
+
+            <button id="removeBtn" type="submit"
+                {% if not input_image %}style="display:none;"{% endif %}>
+                🚀 Xóa nền
+            </button>
+        </form>
+
+        <div id="loading" class="loading">
+            ⏳ Đang xử lý...
+        </div>
+    </div>
+
+    <!-- KHUNG PHẢI -->
+    <div class="box">
+        <h3>Kết quả</h3>
+
+        {% if output_image %}
+            <img src="{{ output_image }}">
+
+            <a href="{{ output_image }}" download class="download">
+                ⬇ Tải ảnh
+            </a>
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>
